@@ -74,7 +74,7 @@ const Solutions = () => {
                   {['React', 'JavaScript', 'Node.js'].map((tech) => (
                     <motion.span 
                       key={tech}
-                      className="px-4 py-2 text-sm font-medium text-neutral bg-surface rounded-full border border-border"
+                      className="service-tag"
                       whileHover={{ scale: 1.05, borderColor: '#00B5E2' }}
                       transition={{ type: 'spring', stiffness: 400, duration: 0.2 }}
                     >
@@ -109,7 +109,7 @@ const Solutions = () => {
                 {['Logo Design', 'Poster Design', 'Visual Design'].map((service) => (
                   <motion.span 
                     key={service}
-                    className="px-4 py-2 text-sm font-medium text-neutral bg-surface rounded-full border border-border"
+                    className="service-tag"
                     whileHover={{ scale: 1.05, borderColor: '#00B5E2' }}
                     transition={{ type: 'spring', stiffness: 400 }}
                   >
@@ -138,7 +138,7 @@ const Solutions = () => {
                 {['Case Studies', 'UI Gallery', 'Live Projects'].map((type) => (
                   <motion.span 
                     key={type}
-                    className="px-4 py-2 text-sm font-medium text-neutral bg-surface rounded-full border border-border"
+                    className="service-tag"
                     whileHover={{ scale: 1.05, borderColor: '#00B5E2' }}
                     transition={{ type: 'spring', stiffness: 400 }}
                   >
@@ -161,7 +161,7 @@ const Solutions = () => {
 // Browser Window Mockup Component
 const BrowserMockup = () => {
   return (
-    <div className="bg-surface border border-border rounded-3xl h-[400px] overflow-hidden relative">
+    <div className="service-visual relative">
       <div className="relative w-full h-full bg-surface p-8 flex items-center justify-center overflow-hidden">
         <motion.div 
           className="w-full max-w-[320px] bg-white rounded-lg shadow-sm border border-border overflow-hidden"
@@ -231,7 +231,7 @@ const BrowserMockup = () => {
 // Visual Identity Mockup Component
 const VisualIdentityMockup = () => {
   return (
-    <div className="bg-surface border border-border rounded-3xl h-[400px] overflow-hidden order-2 lg:order-1">
+    <div className="service-visual order-2 lg:order-1">
       <div className="relative w-full h-full bg-surface flex items-center justify-center overflow-hidden">
         {/* FLOATING SHAPES (Background Layer) - HIDDEN ON MOBILE */}
         <motion.div 
@@ -269,7 +269,7 @@ const VisualIdentityMockup = () => {
         
         {/* Brand Poster Canvas */}
         <motion.div 
-          className="relative w-48 h-64 bg-white shadow-2xl p-5 flex flex-col justify-between overflow-hidden z-10 gpu-accelerated"
+          className="relative w-48 h-64 bg-white shadow-2xl p-5 flex flex-col justify-between overflow-hidden z-10"
           initial={{ opacity: 0, scale: 0.8, rotateY: -30 }}
           whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
           viewport={{ once: true }}
@@ -287,7 +287,7 @@ const VisualIdentityMockup = () => {
           
           {/* Header Bar - Black */}
           <motion.div 
-            className="w-full h-8 bg-obsidian z-10 gpu-accelerated"
+            className="w-full h-8 bg-obsidian z-10"
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
@@ -298,7 +298,7 @@ const VisualIdentityMockup = () => {
           <div className="flex gap-3 h-24 z-10">
             {/* Cyan Hero Block */}
             <motion.div 
-              className="w-2/3 h-full bg-cerulean gpu-accelerated"
+              className="w-2/3 h-full bg-cerulean"
               initial={{ scaleY: 0 }}
               whileInView={{ scaleY: 1 }}
               viewport={{ once: true }}
@@ -308,21 +308,21 @@ const VisualIdentityMockup = () => {
             {/* Right Side Elements */}
             <div className="w-1/3 flex flex-col justify-end gap-1">
               <motion.div 
-                className="h-2 w-full bg-border gpu-accelerated"
+                className="h-2 w-full bg-border"
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: 0.4 }}
               />
               <motion.div 
-                className="h-2 w-2/3 bg-border gpu-accelerated"
+                className="h-2 w-2/3 bg-border"
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: 0.5 }}
               />
               <motion.div 
-                className="h-8 w-full bg-obsidian mt-auto gpu-accelerated"
+                className="h-8 w-full bg-obsidian mt-auto"
                 initial={{ scaleY: 0 }}
                 whileInView={{ scaleY: 1 }}
                 viewport={{ once: true }}
@@ -334,14 +334,14 @@ const VisualIdentityMockup = () => {
           {/* Footer Elements */}
           <div className="flex justify-between items-end z-10">
             <motion.div 
-              className="h-3 w-12 bg-border gpu-accelerated"
+              className="h-3 w-12 bg-border"
               initial={{ scaleX: 0 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: 0.7 }}
             />
             <motion.div 
-              className="h-6 w-6 rounded-full border-2 border-obsidian gpu-accelerated"
+              className="h-6 w-6 rounded-full border-2 border-obsidian"
               initial={{ scale: 0 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
@@ -356,6 +356,8 @@ const VisualIdentityMockup = () => {
 
 // Portfolio Scroll Mockup Component
 const PortfolioScrollMockup = () => {
+  const preview = useRef(null)
+  const visible = useInView(preview)
   const portfolioItems1 = [
     { height: 'h-24', featured: false },
     { height: 'h-32', featured: true },
@@ -371,18 +373,18 @@ const PortfolioScrollMockup = () => {
 
   return (
     <div className="bg-surface border border-border rounded-3xl h-[300px] sm:h-[400px] overflow-hidden">
-      <div className="relative w-full h-full bg-surface overflow-hidden flex justify-center gap-4 px-4 sm:px-8">
+      <div ref={preview} className={`portfolio-preview ${visible ? "is-visible" : ""} relative w-full h-full bg-surface overflow-hidden flex justify-center gap-4 px-4 sm:px-8`}>
         <div className="absolute inset-0 z-10 bg-gradient-to-b from-surface via-transparent to-surface pointer-events-none" />
 
         {/* First Column */}
-        <div className="flex flex-col gap-4 w-1/2 animate-scrollUp [animation-duration:30s] sm:[animation-duration:20s] gpu-accelerated">
+        <div className="flex flex-col gap-4 w-1/2 animate-scrollUp [animation-duration:30s] sm:[animation-duration:20s]">
           {[...portfolioItems1, ...portfolioItems1].map((item, idx) => (
             <PortfolioCard key={idx} height={item.height} featured={item.featured} />
           ))}
         </div>
 
         {/* Second Column */}
-        <div className="flex flex-col gap-4 w-1/2 mt-12 animate-scrollUpSlow [animation-duration:25s] sm:[animation-duration:15s] gpu-accelerated">
+        <div className="flex flex-col gap-4 w-1/2 mt-12 animate-scrollUpSlow [animation-duration:25s] sm:[animation-duration:15s]">
           {[...portfolioItems2, ...portfolioItems2].map((item, idx) => (
             <PortfolioCard key={idx} height={item.height} featured={item.featured} />
           ))}

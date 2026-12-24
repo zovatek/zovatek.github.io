@@ -28,7 +28,7 @@
   
   /* Navigation Links */
   .nav-link {
-    @apply text-neutral hover:text-obsidian transition-colors duration-200;
+    @apply text-sm font-medium text-neutral hover:text-obsidian transition-colors duration-200;
   }
   
   /* Logo Sizing */
@@ -36,14 +36,46 @@
     @apply h-6 w-auto;
   }
   
-  /* GPU Acceleration for Performance */
-  .gpu-accelerated {
-    transform: translateZ(0);
-    will-change: transform;
-    backface-visibility: hidden;
-    perspective: 1000px;
+  .service-tag {
+    @apply px-4 py-2 text-sm font-medium text-neutral bg-surface rounded-full border border-border;
   }
-  
+
+  .service-row {
+    @apply scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center;
+  }
+
+  .service-visual {
+    @apply bg-surface border border-border rounded-3xl h-[400px] overflow-hidden;
+  }
+
+  .service-title {
+    @apply text-3xl sm:text-4xl font-bold text-obsidian mb-6;
+  }
+
+  .service-description {
+    @apply text-neutral leading-relaxed text-lg mb-8;
+  }
+
+  .portfolio-card {
+    @apply bg-white p-3 rounded-xl shadow-sm border;
+  }
+
+  .poster-marks > span {
+    @apply text-obsidian text-lg font-bold;
+  }
+
+  .portfolio-dot {
+    @apply absolute left-3 w-10 h-10 rounded-full bg-white border-2 border-white shadow-md z-10;
+  }
+
+  .dropdown-link {
+    @apply block px-4 py-2 text-sm text-neutral hover:bg-gray-50 hover:text-cerulean transition-colors;
+  }
+
+  .mobile-link {
+    @apply text-sm text-neutral hover:text-cerulean transition-colors;
+  }
+
   /* Card Hover Effect */
   .hero-card-glow {
     @apply relative;
@@ -59,28 +91,15 @@
   }
 }
 
-@layer utilities {
-  /* Disable scroll animations on mobile for performance (but keep typing) */
-  @media (max-width: 767px) {
-    .mobile-scroll-freeze {
-      animation: none !important;
-    }
-  }
-  
-  /* Custom scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    @apply w-2;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-surface;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-neutral/20 rounded-full;
-  }
-  
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-neutral/40;
-  }
+#hero-background {
+  background: linear-gradient(110deg, white 25%, #def5fb 76%, #f4f9fb);
+}
+
+.portfolio-preview:not(.is-visible) > div {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .portfolio-preview > div, .animate-typing { animation: none; }
 }

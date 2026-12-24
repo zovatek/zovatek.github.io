@@ -20,13 +20,13 @@ const Navbar = () => {
           
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="#about" className="nav-link text-sm font-medium">
+            <a href="#about" className="nav-link">
               About Us
             </a>
             
             {/* Solutions Dropdown */}
             <div className="relative group">
-              <a href="#services" className="nav-link text-sm font-medium inline-flex items-center gap-1">
+              <a href="#services" className="nav-link inline-flex items-center gap-1">
                 Solutions
                 <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
               </a>
@@ -46,7 +46,7 @@ const Navbar = () => {
               </div>
             </div>
             
-            <a href="#contact" className="nav-link text-sm font-medium">
+            <a href="#contact" className="nav-link">
               Contact
             </a>
           </div>

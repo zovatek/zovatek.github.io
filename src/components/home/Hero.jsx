@@ -1,3 +1,4 @@
+import { animateVisible } from '../../../js/animation.js'
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import * as THREE from 'three'
@@ -21,7 +22,7 @@ const Hero = () => {
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
     renderer.setSize(container.clientWidth, container.clientHeight)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     container.appendChild(renderer.domElement)
 
     // Create Globe
@@ -54,15 +55,12 @@ const Hero = () => {
     const points = new THREE.Points(pointsGeometry, pointsMaterial)
     scene.add(points)
 
-    // Animation
-    const animate = () => {
-      requestAnimationFrame(animate)
-      globe.rotation.y += 0.001
-      globe.rotation.x += 0.0005
-      points.rotation.y -= 0.0005
+    const stop = animateVisible(container, renderer, dt => {
+      globe.rotation.y += 0.06 * dt
+      globe.rotation.x += 0.03 * dt
+      points.rotation.y -= 0.03 * dt
       renderer.render(scene, camera)
-    }
-    animate()
+    })
 
     // Handle Resize
     const handleResize = () => {
@@ -75,6 +73,7 @@ const Hero = () => {
 
     // Cleanup
     return () => {
+      stop()
       window.removeEventListener('resize', handleResize)
       if (container && renderer.domElement) {
         container.removeChild(renderer.domElement)
@@ -162,7 +161,7 @@ const Hero = () => {
           >
             <div 
               ref={globeContainerRef}
-              className="w-full h-[400px] sm:h-[450px] md:h-[500px] cursor-grab gpu-accelerated"
+              className="w-full h-[400px] sm:h-[450px] md:h-[500px] cursor-grab"
             />
           </motion.div>
         </div>

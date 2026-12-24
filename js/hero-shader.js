@@ -1,30 +1,6 @@
-/**
- * hero-shader.js
- * ==========================================================================
- * Three.js/WebGL Background Animation for Zovatek Website
- * 
- * Purpose: Creates and manages the animated mesh gradient background
- * displayed in the hero section using Three.js and custom GLSL shaders.
- * 
- * Features:
- * - Simplex noise-based fluid motion
- * - Film grain overlay effect
- * - Responsive canvas that adapts to window resizing
- * - Performance-optimized rendering
- * 
- * Dependencies:
- * - Three.js (loaded via CDN in HTML)
- * ==========================================================================
- */
+import * as THREE from 'three';
+import { animateVisible } from './animation.js';
 
-// ==========================================================================
-// GLSL Shader Code
-// ==========================================================================
-
-/**
- * Simplex Noise 3D Function (GLSL)
- * Used for organic, smooth random motion in the gradient
- */
 const simplexNoise3D = `
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -92,46 +68,20 @@ const simplexNoise3D = `
   }
 `;
 
-/**
- * Vertex Shader
- * Simple pass-through shader that sets up UV coordinates
- */
-const vertexShader = `
+// Sample the smooth drift at grid vertices. The rasterizer interpolates
+// the four node positions, while grain stays at drawing-buffer resolution.
+const varyings = `
   varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
+  varying vec2 p1, p2, p3, p4;
+  uniform float uTime;
 `;
 
-/**
- * Fragment Shader
- * Creates the mesh gradient effect with:
- * - Animated blob-based color mixing
- * - Film grain overlay
- * - Left-side white mask for text readability
- */
-const fragmentShader = `
-  uniform float uTime;
-  uniform vec2 uResolution;
-  varying vec2 vUv;
-
+const vertexShader = `
+  ${varyings}
   ${simplexNoise3D}
-
-  // Random function for film grain
-  float random(vec2 st) {
-    return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
-  }
-
-  float blob(vec2 uv, vec2 center, float radius) {
-    float d = distance(uv, center);
-    return smoothstep(radius, 0.0, d);
-  }
-
   void main() {
-    vec2 uv = vUv;
+    vUv = uv;
     float t = uTime * 0.2;
-
     // Subtle drift for mesh points (glsl-noise style motion)
     vec2 drift1 = vec2(snoise(vec3(uv * 1.2, t)), snoise(vec3(uv * 1.5 + 10.0, t))) * 0.03;
     vec2 drift2 = vec2(snoise(vec3(uv * 1.1 + 20.0, t)), snoise(vec3(uv * 1.6 + 30.0, t))) * 0.03;
@@ -139,10 +89,31 @@ const fragmentShader = `
     vec2 drift4 = vec2(snoise(vec3(uv * 1.2 + 60.0, t)), snoise(vec3(uv * 1.7 + 70.0, t))) * 0.03;
 
     // Moving mesh nodes (biased to the right to keep left side white)
-    vec2 p1 = vec2(0.25, 0.25) + drift1 * 0.5;
-    vec2 p2 = vec2(0.75, 0.35) + drift2;
-    vec2 p3 = vec2(0.70, 0.75) + drift3;
-    vec2 p4 = vec2(0.45, 0.65) + drift4 * 0.6;
+    p1 = vec2(0.25, 0.25) + drift1 * 0.5;
+    p2 = vec2(0.75, 0.35) + drift2;
+    p3 = vec2(0.70, 0.75) + drift3;
+    p4 = vec2(0.45, 0.65) + drift4 * 0.6;
+
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const fragmentShader = `
+  ${varyings}
+  uniform vec2 uResolution;
+  // Random function for film grain
+  float random(vec2 st) {
+    return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+  }
+
+  float blob(vec2 uv, vec2 center, float radius) {
+    float d = distance(uv, center);
+    return 1.0 - smoothstep(0.0, radius, d);
+  }
+
+  void main() {
+    vec2 uv = vUv;
+    float t = uTime * 0.2;
 
     float b1 = blob(uv, p1, 0.7);
     float b2 = blob(uv, p2, 0.65);
@@ -179,76 +150,40 @@ const fragmentShader = `
   }
 `;
 
-// ==========================================================================
-// Three.js Scene Initialization
-// ==========================================================================
-
-/**
- * Initialize the liquid gradient background
- * Creates a full-screen shader mesh with animated gradient effect
- */
-function initLiquidGradient() {
+export function initLiquidGradient() {
   const container = document.getElementById('hero-background');
-  
-  // Exit if container doesn't exist
-  if (!container) {
-    console.warn('hero-shader.js: #hero-background container not found');
-    return;
-  }
-
-  // Scene setup
+  const renderer = new THREE.WebGLRenderer({ depth: false, antialias: false });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  
-  // Renderer setup with performance optimizations
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const uniforms = {
+    uTime: { value: 0 },
+    uResolution: { value: new THREE.Vector2() }
+  };
+  const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 64, 64), material));
   container.appendChild(renderer.domElement);
 
-  // Shader uniforms
-  const uniforms = {
-    uTime: { value: 0.0 },
-    uResolution: { value: new THREE.Vector2(container.clientWidth, container.clientHeight) }
-  };
-
-  // Create shader material
-  const material = new THREE.ShaderMaterial({
-    uniforms: uniforms,
-    vertexShader: vertexShader,
-    fragmentShader: fragmentShader,
-  });
-
-  // Create full-screen plane geometry
-  const geometry = new THREE.PlaneGeometry(2, 2);
-  const mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
-
-  // Animation loop
-  function animate() {
-    requestAnimationFrame(animate);
-    uniforms.uTime.value += 0.016; // ~60fps delta time
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  // Handle window resize
-  window.addEventListener('resize', () => {
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    
+  let budget = 1920 * 1080;
+  let slowFrames = 0;
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = container;
+    if (!width || !height) return;
+    const scale = Math.min(1, Math.sqrt(budget / (width * height)));
+    renderer.setPixelRatio(scale);
     renderer.setSize(width, height);
     uniforms.uResolution.value.set(width, height);
+  }
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  animateVisible(container, renderer, dt => {
+    // Reduce the buffer once if even 20 fps is consistently out of reach.
+    slowFrames = dt > 0.05 ? slowFrames + 1 : 0;
+    if (slowFrames === 15 && budget > 1280 * 720) {
+      budget = 1280 * 720;
+      resize();
+    }
+    uniforms.uTime.value += dt * 0.96;
+    renderer.render(scene, camera);
   });
-}
-
-// ==========================================================================
-// Initialization
-// ==========================================================================
-
-// Initialize when DOM is ready
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLiquidGradient);
-} else {
-  initLiquidGradient();
 }

@@ -71,7 +71,7 @@ const About = () => {
             variants={itemVariants}
           >
             <motion.img 
-              src="/images/aboutus.png" 
+              src="/assets/images/aboutus.webp" width="825" height="1024" loading="lazy" decoding="async" 
               alt="Zova Tek Studio" 
               className="w-3/4 max-w-sm h-auto rounded-2xl object-cover shadow-2xl"
               whileHover={{ scale: 1.05, rotate: 2 }}
